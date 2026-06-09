@@ -1,66 +1,83 @@
 # 💼 Pankaj Bagul Portfolio
 
 Welcome to my personal portfolio website 🚀  
-This portfolio showcases my projects, skills, and experience as a B.Tech student and aspiring full-stack web developer.
+This portfolio showcases my projects, skills, research, and experience as a 3rd-year B.Tech student.
+
+🔗 **Live Demo:** [pankajbagul01.vercel.app](https://pankajbagul01.vercel.app)
 
 ---
 
 ## 👨‍💻 About Me
 
 Hi, I'm **Pankaj Bagul** 👋  
-I am currently pursuing **B.Tech in Computer Science (AI & ML)** from **VIT Pune** (Expected Graduation: 2028).
+I am currently pursuing **B.Tech in Computer Science (AI & ML)** from **VIT Pune** (Expected Graduation: 2028)  
+**CGPA: 8.21/10**
 
-- 💻 Full Stack Web Developer  
-- 🧠 DSA Problem Solver (Java)  
-- 🎨 UI/UX Enthusiast  
-
-I love building real-world applications and continuously improving my development and problem-solving skills.
+- 💻 Full Stack Web Developer (MERN)
+- 🤖 Machine Learning Enthusiast
+- 📚 Published 2 Research Papers
+- ☁️ 12 Google Cloud Badges
+- 🧠 DSA Problem Solver (Java)
 
 ---
 
 ## 🚀 Tech Stack
 
-- **Frontend:** HTML, CSS, JavaScript, React.js  
-- **Backend:** Django, Node.js  
-- **Languages:** Java, Python, C  
-- **Database:** MongoDB, SQL  
-- **Tools:** Git, VS Code, IntelliJ, Postman  
+| Category | Technologies |
+|----------|--------------|
+| **Frontend** | React.js, Tailwind CSS, Bootstrap |
+| **Backend** | Node.js, Express.js, Django, Flask |
+| **Languages** | Python, Java, JavaScript, C |
+| **ML/AI** | scikit-learn, PyTorch, Pandas, NumPy, NLTK, Gemini AI |
+| **Database** | MongoDB, MySQL, SQLite, PostgreSQL |
+| **Cloud** | Google Cloud (12 skill badges) |
+| **Tools** | Git, GitHub, VS Code, Postman |
 
 ---
 
-## 📂 Projects
+## 📂 Featured Projects
 
-Here are some of my key projects:
-
-### 🔹 Smart Waste Management System
-- Built a system for efficient waste collection and monitoring  
-- Features: bin tracking, reporting system, route optimization  
-
-### 🔹 Mess Mate
-- A platform for students and mess owners  
-- Features: menu updates, attendance tracking, notifications  
-
-### 🔹 Quiz Platform
-- Developed using Python  
-- Features: interactive quizzes and scoring system  
-
-### 🔹 Voting System (C)
-- Console-based voting system  
-- Ensures secure and fair voting  
+| Project | Tech Stack | Description |
+|---------|------------|-------------|
+| **MessMate** | MERN, Tailwind, JWT | Meal booking system for 500+ students, reduces food waste via advance meal counts |
+| **TruthLens v2.0** | Python, Groq, Streamlit | AI fact checker with custom DSA implementations (AVL Trees, Tries, BK-Trees) |
+| **GoalPulse** | Python, scikit-learn, SQLite | ML productivity tracker with TF-IDF + Logistic Regression |
+| **SmartLearn Extension** | Chrome API, Gemini AI | YouTube learning assistant with quiz generation (F1: 0.78) |
+| **Movie Recommender** | Python, Flask, scikit-learn | Content-based filtering using Cosine Similarity |
 
 ---
 
-## 📸 Live Demo
+## 📄 Research & Publications
 
-👉 *(Add your deployed link here after hosting)*  
-Example: https://your-portfolio-link.vercel.app
+1. **SmartLearn AI Extension** — *SSRN (Apr 2026)*
+   - Chrome extension tracking micro-interactions → personalized quizzes
+   - F1 score: 0.78, validated on 30 students
+
+2. **SmartBin Using IoT** — *IJIRT (Sep 2025), IF: 8.017*
+   - Sensor-based waste monitoring with route optimization
+
+---
+
+## 🏆 Certifications
+
+- **Google Cloud Skill Badges (12 badges)** — MLOps with Vertex AI, Generative AI with Gemini, Speech & Language APIs, IAM & Cloud Security
+- **DSA with Java (Alpha Course)** — Apna College
+
+---
+
+## 📊 Stats
+
+- 50+ LeetCode problems solved (Java)
+- 6+ full-stack projects built
+- 2 published research papers
+- 12 Google Cloud certifications
 
 ---
 
 ## 🛠 Installation & Setup
 
-Clone the repository:
-
 ```bash
-git clone https://github.com/pankajbagul01/your-repo-name.git
-cd your-repo-name
+git clone https://github.com/pankajbagul01/Portfolio.git
+cd Portfolio
+npm install
+npm run dev

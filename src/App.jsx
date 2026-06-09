@@ -139,9 +139,9 @@ function SectionTitle({ children }) {
 }
 
 // ─── Project Card ─────────────────────────────────────────────────────────────
-function ProjectCard({ emoji, title, desc, tags, featured, links, gradient, features }) {
+function ProjectCard({ emoji, title, desc, problem, tags, featured, links, gradient, features }) {
   const [hov, setHov] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [showProblem, setShowProblem] = useState(false);
   return (
     <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{
@@ -150,7 +150,7 @@ function ProjectCard({ emoji, title, desc, tags, featured, links, gradient, feat
         transition: "all 0.3s", transform: hov ? "translateY(-6px)" : "none",
         boxShadow: hov ? "0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(124,106,255,0.1)" : "none",
         position: "relative",
-        ...(featured ? { gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: 340 } : {})
+        ...(featured ? { gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: 380 } : {})
       }}>
       {featured && <div style={{ position: "absolute", top: 16, right: 16, background: "linear-gradient(135deg,#7c6aff,#a78bfa)", color: "#fff", fontSize: 10, fontWeight: 700, padding: "4px 12px", borderRadius: 20, letterSpacing: 1, zIndex: 2, textTransform: "uppercase" }}>⭐ Featured Project</div>}
       <div style={{
@@ -163,7 +163,22 @@ function ProjectCard({ emoji, title, desc, tags, featured, links, gradient, feat
       </div>
       <div style={{ padding: featured ? "40px 36px" : "24px", display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
         <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: featured ? 26 : 18, fontWeight: 800, color: "#f0eeff", letterSpacing: -0.5 }}>{title}</div>
-        <p style={{ color: "#8b84b0", fontSize: 14, lineHeight: 1.8, margin: 0 }}>{desc}</p>
+        <div>
+          <p style={{ color: "#8b84b0", fontSize: 14, lineHeight: 1.8, margin: 0 }}>{desc}</p>
+          {problem && (
+            <button 
+              onClick={() => setShowProblem(!showProblem)}
+              style={{ background: "transparent", border: "none", color: "#a78bfa", fontSize: 12, cursor: "pointer", marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}
+            >
+              {showProblem ? "📖 Hide problem statement" : "📖 View problem statement"}
+            </button>
+          )}
+          {showProblem && problem && (
+            <div style={{ marginTop: 12, padding: 12, background: "rgba(124,106,255,0.08)", borderRadius: 12, borderLeft: `3px solid #a78bfa` }}>
+              <div style={{ fontSize: 12, color: "#c3bde8", lineHeight: 1.7 }}>💡 {problem}</div>
+            </div>
+          )}
+        </div>
         {featured && features && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "8px 0" }}>
             {features.map((f, i) => (
@@ -188,188 +203,76 @@ function ProjectCard({ emoji, title, desc, tags, featured, links, gradient, feat
           {links?.live && <a href={links.live} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#22d3a5", textDecoration: "none", padding: "8px 16px", background: "rgba(34,211,165,0.08)", border: "1px solid rgba(34,211,165,0.2)", borderRadius: 30 }}>
             ↗ Live Demo
           </a>}
+          {links?.paper && <a href={links.paper} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#fbbf24", textDecoration: "none", padding: "8px 16px", background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.2)", borderRadius: 30 }}>
+            📄 Paper
+          </a>}
         </div>
       </div>
     </div>
   );
 }
 
-// ─── Resume Page ──────────────────────────────────────────────────────────────
+// ─── Research Paper Card ──────────────────────────────────────────────────────
+function ResearchCard({ title, authors, conference, date, link, description, impact }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      style={{
+        background: "#0d0d1a", border: `1px solid ${hov ? "#7c6aff" : "rgba(124,106,255,0.15)"}`,
+        borderRadius: 16, padding: "24px", transition: "all 0.3s",
+        transform: hov ? "translateY(-4px)" : "none",
+        boxShadow: hov ? "0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(124,106,255,0.1)" : "none",
+      }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, fontWeight: 700, color: "#f0eeff" }}>{title}</div>
+        {impact && <span style={{ background: "rgba(34,211,165,0.1)", color: "#22d3a5", padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{impact}</span>}
+      </div>
+      <div style={{ fontSize: 13, color: "#a78bfa", marginBottom: 12 }}>{authors} · {conference} · {date}</div>
+      <p style={{ fontSize: 13, color: "#8b84b0", lineHeight: 1.7, marginBottom: 16 }}>{description}</p>
+      {link && (
+        <a href={link} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#22d3a5", textDecoration: "none" }}>
+          Read paper ↗
+        </a>
+      )}
+    </div>
+  );
+}
+
+// ─── Resume Page with Google Drive Embed ──────────────────────────────────────
 function ResumePage({ onBack }) {
+  const resumeDriveUrl = "https://drive.google.com/file/d/1I2sjIKs3IXjrMwwqNmpRfXiyX4a7BNz2/preview";
+  
   return (
     <div style={{ minHeight: "100vh", background: "#06060e", color: "#f0eeff", padding: "80px 40px 60px", position: "relative", zIndex: 1 }}>
       <MatrixRain />
-      <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 1 }}>
-        <button onClick={onBack} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "#8b84b0", padding: "10px 24px", borderRadius: 30, cursor: "pointer", marginBottom: 48, fontSize: 14, display: "flex", alignItems: "center", gap: 8, transition: "all 0.2s" }}
+      <div style={{ maxWidth: 1000, margin: "0 auto", position: "relative", zIndex: 1 }}>
+        <button onClick={onBack} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "#8b84b0", padding: "10px 24px", borderRadius: 30, cursor: "pointer", marginBottom: 24, fontSize: 14, display: "flex", alignItems: "center", gap: 8, transition: "all 0.2s" }}
           onMouseEnter={e => { e.currentTarget.style.borderColor = "#a78bfa"; e.currentTarget.style.color = "#a78bfa"; }}
           onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"; e.currentTarget.style.color = "#8b84b0"; }}>
           ← Back to Portfolio
         </button>
-
-        {/* Resume Card */}
-        <div style={{ background: "#0d0d1a", border: "1px solid rgba(124,106,255,0.2)", borderRadius: 24, padding: "48px 52px", boxShadow: "0 0 80px rgba(124,106,255,0.08)" }}>
-          {/* Header */}
-          <div style={{ borderBottom: "1px solid rgba(255,255,255,0.07)", paddingBottom: 32, marginBottom: 36 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 20 }}>
-              <div>
-                <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 42, fontWeight: 800, letterSpacing: -2, color: "#f0eeff", margin: 0 }}>Pankaj Bagul</h1>
-                <div style={{ color: "#a78bfa", fontWeight: 600, fontSize: 16, marginTop: 6 }}>Full Stack Developer · CS (AI &amp; ML) @ VIT Pune</div>
-                <div style={{ display: "flex", gap: 20, marginTop: 12, flexWrap: "wrap" }}>
-                  {[
-                    { icon: "✉", text: "pankajbagul01@gmail.com" },
-                    { icon: "🔗", text: "github.com/pankajbagul01" },
-                    { icon: "💼", text: "linkedin.com/in/pankajbagul01" },
-                    { icon: "📍", text: "Pune, Maharashtra" },
-                  ].map(c => <span key={c.text} style={{ fontSize: 13, color: "#8b84b0", display: "flex", alignItems: "center", gap: 5 }}><span>{c.icon}</span>{c.text}</span>)}
-                </div>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ background: "rgba(34,211,165,0.1)", border: "1px solid rgba(34,211,165,0.3)", color: "#22d3a5", fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, letterSpacing: 1 }}>OPEN TO INTERNSHIPS</div>
-              </div>
-            </div>
-          </div>
-
-          <ResumeSection title="OBJECTIVE">
-            <p style={{ color: "#c3bde8", fontSize: 14, lineHeight: 1.8, margin: 0 }}>
-              Passionate 2nd-year B.Tech student in Computer Science (AI &amp; ML) at VIT Pune, with hands-on experience building full-stack web applications using the MERN stack. Actively solving DSA problems in Java on LeetCode (50+ solved). Seeking internship opportunities to apply my skills, collaborate on real-world problems, and grow as a software engineer.
-            </p>
-          </ResumeSection>
-
-          <ResumeSection title="EDUCATION">
-            <ResumeEntry
-              title="B.Tech — Computer Science Engineering (AI &amp; ML)"
-              sub="Vishwakarma Institute of Technology, Pune"
-              right="2024 – 2028 · 2nd Year"
-              bullets={["Relevant coursework: Data Structures, OOP, Web Technologies, Database Management, Discrete Mathematics", "Actively building projects & participating in college tech clubs"]}
-            />
-          </ResumeSection>
-
-          <ResumeSection title="TECHNICAL SKILLS">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 40px", fontSize: 13 }}>
-              {[
-                ["Languages", "Java, JavaScript, Python, HTML5, CSS3"],
-                ["Frontend", "React.js, Tailwind CSS, Bootstrap"],
-                ["Backend", "Node.js, Express.js, REST APIs"],
-                ["Database", "MongoDB, MySQL"],
-                ["Tools", "Git, GitHub, VS Code, Postman"],
-                ["Concepts", "DSA (Java), OOP, MVC Architecture, Responsive Design"],
-              ].map(([k, v]) => (
-                <div key={k} style={{ display: "flex", gap: 8, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                  <span style={{ color: "#a78bfa", fontWeight: 700, minWidth: 90 }}>{k}</span>
-                  <span style={{ color: "#c3bde8" }}>{v}</span>
-                </div>
-              ))}
-            </div>
-          </ResumeSection>
-
-          <ResumeSection title="PROJECTS">
-            <ResumeEntry
-              title="MessMate — Full Stack Mess Management System ⭐"
-              sub="MERN Stack · MongoDB · Express.js · React.js · Node.js · JWT"
-              right="Featured Project"
-              highlight
-              bullets={[
-                "Built a comprehensive hostel mess management platform from scratch using the full MERN stack",
-                "Implemented JWT-based authentication with role-based access control (student, mess manager, admin)",
-                "Developed meal booking system, menu management, real-time attendance tracking, and feedback portal",
-                "Designed and built 15+ REST API endpoints; integrated MongoDB Atlas with Mongoose ODM",
-                "Deployed responsive React frontend with intuitive dashboard UI for all user roles",
-              ]}
-            />
-            <ResumeEntry
-              title="Smart Waste Management System"
-              sub="React.js · Node.js · MongoDB · Maps API"
-              right=""
-              bullets={[
-                "Location-based waste pickup request system with real-time tracking and route optimization",
-                "Admin dashboard for managing pickup agents and viewing analytics",
-              ]}
-            />
-            <ResumeEntry
-              title="Smart Learning Platform"
-              sub="HTML · CSS · JavaScript · Streamlit · Python"
-              right=""
-              bullets={[
-                "Adaptive learning platform with personalized content delivery and progress tracking",
-                "Quiz engine with dynamic question bank and performance analytics",
-              ]}
-            />
-            <ResumeEntry
-              title="Voting System"
-              sub="Java · HTML · CSS · JavaScript"
-              right=""
-              bullets={[
-                "Secure role-based digital voting with real-time vote counting and fraud prevention",
-                "Admin panel for candidate management and result visualization",
-              ]}
-            />
-          </ResumeSection>
-
-          <ResumeSection title="DSA & PROBLEM SOLVING">
-            <div style={{ background: "rgba(124,106,255,0.06)", border: "1px solid rgba(124,106,255,0.15)", borderRadius: 12, padding: "16px 20px" }}>
-              <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
-                <div><div style={{ color: "#a78bfa", fontWeight: 800, fontSize: 28, fontFamily: "'Space Grotesk',sans-serif" }}>50+</div><div style={{ color: "#8b84b0", fontSize: 12 }}>LeetCode Problems</div></div>
-                <div><div style={{ color: "#22d3a5", fontWeight: 800, fontSize: 28, fontFamily: "'Space Grotesk',sans-serif" }}>Java</div><div style={{ color: "#8b84b0", fontSize: 12 }}>Primary Language</div></div>
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <div style={{ color: "#c3bde8", fontSize: 13, lineHeight: 1.8 }}>
-                    Topics covered: Arrays, Strings, Linked Lists, Stacks, Queues, Recursion, Sorting Algorithms, Binary Search, HashMaps, Trees (ongoing). Consistent daily practice to build problem-solving fundamentals.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ResumeSection>
-
-          <ResumeSection title="CERTIFICATIONS & LEARNING" last>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {[
-                "Full Stack Web Development (MERN Stack) — Self-taught & project-based",
-                "Data Structures & Algorithms in Java — Active LeetCode practitioner",
-                "React.js & Node.js — Hands-on project development",
-              ].map((c, i) => (
-                <div key={i} style={{ display: "flex", gap: 10, fontSize: 13, color: "#c3bde8", padding: "6px 0" }}>
-                  <span style={{ color: "#a78bfa" }}>▸</span>{c}
-                </div>
-              ))}
-            </div>
-          </ResumeSection>
+        
+        <div style={{ background: "#0d0d1a", border: "1px solid rgba(124,106,255,0.2)", borderRadius: 24, overflow: "hidden", boxShadow: "0 0 80px rgba(124,106,255,0.08)" }}>
+          <iframe 
+            src={resumeDriveUrl}
+            style={{ width: "100%", height: "85vh", border: "none", background: "#fff" }}
+            title="Resume"
+          />
         </div>
-
-        <div style={{ textAlign: "center", marginTop: 32, color: "#8b84b0", fontSize: 13 }}>
-          <button onClick={() => window.print()} style={{ background: "linear-gradient(135deg,#7c6aff,#a78bfa)", color: "#fff", border: "none", padding: "12px 32px", borderRadius: 30, cursor: "pointer", fontSize: 14, fontWeight: 600 }}>
-            🖨 Print / Save as PDF
-          </button>
+        
+        <div style={{ textAlign: "center", marginTop: 24, color: "#8b84b0", fontSize: 13 }}>
+          <a href="https://drive.google.com/file/d/1I2sjIKs3IXjrMwwqNmpRfXiyX4a7BNz2/view" target="_blank" rel="noreferrer" style={{ background: "linear-gradient(135deg,#7c6aff,#a78bfa)", color: "#fff", border: "none", padding: "12px 32px", borderRadius: 30, cursor: "pointer", fontSize: 14, fontWeight: 600, textDecoration: "none", display: "inline-block" }}>
+            📄 Open in Google Drive
+          </a>
         </div>
       </div>
     </div>
   );
 }
 
-function ResumeSection({ title, children, last }) {
-  return (
-    <div style={{ marginBottom: last ? 0 : 36, paddingBottom: last ? 0 : 36, borderBottom: last ? "none" : "1px solid rgba(255,255,255,0.05)" }}>
-      <div style={{ fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: "#a78bfa", fontWeight: 800, marginBottom: 16 }}>{title}</div>
-      {children}
-    </div>
-  );
-}
-
-function ResumeEntry({ title, sub, right, bullets, highlight }) {
-  return (
-    <div style={{ marginBottom: 20, padding: highlight ? "16px 20px" : 0, background: highlight ? "rgba(124,106,255,0.05)" : "transparent", borderRadius: highlight ? 12 : 0, border: highlight ? "1px solid rgba(124,106,255,0.2)" : "none" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ fontWeight: 700, fontSize: 14, color: highlight ? "#a78bfa" : "#f0eeff" }}>{title}</div>
-        {right && <div style={{ fontSize: 12, color: "#8b84b0", whiteSpace: "nowrap" }}>{right}</div>}
-      </div>
-      <div style={{ fontSize: 12, color: "#7c6aff", marginBottom: 8, marginTop: 2 }}>{sub}</div>
-      {bullets && <ul style={{ margin: 0, paddingLeft: 16, display: "flex", flexDirection: "column", gap: 4 }}>
-        {bullets.map((b, i) => <li key={i} style={{ fontSize: 13, color: "#c3bde8", lineHeight: 1.7 }}>{b}</li>)}
-      </ul>}
-    </div>
-  );
-}
-
-// ─── LeetCode Stats ───────────────────────────────────────────────────────────
+// ─── LeetCode Live Stats Card ─────────────────────────────────────────────────
 function LeetCodeWidget() {
+  const username = "pankajbagul";
   return (
     <div style={{ background: "linear-gradient(135deg,#0f0f1a,#1a1030)", border: "1px solid rgba(124,106,255,0.25)", borderRadius: 20, padding: 32, position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", top: -20, right: -20, width: 120, height: 120, borderRadius: "50%", background: "radial-gradient(circle,rgba(124,106,255,0.2),transparent)", filter: "blur(30px)" }} />
@@ -377,39 +280,33 @@ function LeetCodeWidget() {
         <div style={{ fontSize: 28 }}>⚡</div>
         <div>
           <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 18, fontWeight: 800, color: "#f0eeff" }}>LeetCode Progress</div>
-          <div style={{ fontSize: 12, color: "#8b84b0" }}>DSA in Java · Active Practitioner</div>
+          <div style={{ fontSize: 12, color: "#8b84b0" }}>Live stats from LeetCode · Java</div>
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, marginBottom: 20 }}>
-        {[
-          { label: "Solved", val: "50+", color: "#a78bfa" },
-          { label: "Easy", val: "25+", color: "#22d3a5" },
-          { label: "Medium", val: "20+", color: "#fbbf24" },
-        ].map(s => (
-          <div key={s.label} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12, padding: "16px 12px", textAlign: "center" }}>
-            <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 26, fontWeight: 800, color: s.color }}>{s.val}</div>
-            <div style={{ fontSize: 11, color: "#8b84b0", marginTop: 4 }}>{s.label}</div>
-          </div>
-        ))}
+      
+      {/* Live LeetCode Stats Card */}
+      <div style={{ marginBottom: 20, borderRadius: 12, overflow: "hidden", background: "#0a0a12" }}>
+        <img 
+          src={`https://leetcard.jacoblin.cool/${username}?theme=dark&font=Space%20Grotesk&ext=heatmap`}
+          alt="LeetCode Stats"
+          style={{ width: "100%", display: "block" }}
+          onError={(e) => {
+            e.target.style.display = "none";
+            e.target.nextSibling.style.display = "block";
+          }}
+        />
+        <div style={{ display: "none", textAlign: "center", padding: 20, color: "#8b84b0", fontSize: 14 }}>
+          Loading stats from LeetCode...
+        </div>
       </div>
+      
       <div style={{ fontSize: 12, color: "#8b84b0", lineHeight: 1.7, marginBottom: 16 }}>
         Topics mastered: <span style={{ color: "#c3bde8" }}>Arrays · Strings · Linked Lists · Stacks · Queues · Recursion · Sorting · Binary Search · HashMaps · Trees</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {[
-          { label: "Problem Solving", pct: 65, color: "#7c6aff" },
-          { label: "Consistency", pct: 80, color: "#22d3a5" },
-          { label: "Java Proficiency", pct: 75, color: "#fbbf24" },
-        ].map(b => (
-          <div key={b.label}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#8b84b0", marginBottom: 4 }}>
-              <span>{b.label}</span><span style={{ color: b.color }}>{b.pct}%</span>
-            </div>
-            <div style={{ height: 4, background: "rgba(255,255,255,0.06)", borderRadius: 4 }}>
-              <div style={{ height: "100%", width: b.pct + "%", background: b.color, borderRadius: 4, boxShadow: `0 0 8px ${b.color}88` }} />
-            </div>
-          </div>
-        ))}
+      <div style={{ marginTop: 16, textAlign: "center" }}>
+        <a href={`https://leetcode.com/${username}/`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: "#a78bfa", textDecoration: "none" }}>
+          View full profile on LeetCode ↗
+        </a>
       </div>
     </div>
   );
@@ -420,12 +317,11 @@ export default function Portfolio() {
   const [page, setPage] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState("hero");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 50);
-      const sections = ["hero", "about", "skills", "projects", "dsa", "education", "contact"];
+      const sections = ["hero", "about", "skills", "projects", "publications", "dsa", "education", "contact"];
       for (const id of sections.reverse()) {
         const el = document.getElementById(id);
         if (el && window.scrollY >= el.offsetTop - 100) { setActiveNav(id); break; }
@@ -441,6 +337,7 @@ export default function Portfolio() {
     { href: "#about", label: "About" },
     { href: "#skills", label: "Skills" },
     { href: "#projects", label: "Projects" },
+    { href: "#publications", label: "Research" },
     { href: "#dsa", label: "DSA" },
     { href: "#education", label: "Education" },
     { href: "#contact", label: "Contact" },
@@ -452,12 +349,11 @@ export default function Portfolio() {
     { icon: "☕", name: "Java", level: 82, color: "#f87171" },
     { icon: "🟢", name: "Node.js", level: 72, color: "#22d3a5" },
     { icon: "🍃", name: "MongoDB", level: 70, color: "#22d3a5" },
-    { icon: "🚂", name: "Express.js", level: 68, color: "#a78bfa" },
-    { icon: "🐍", name: "Python", level: 60, color: "#fbbf24" },
-    { icon: "🌐", name: "HTML5", level: 92, color: "#f97316" },
-    { icon: "🎨", name: "CSS3", level: 88, color: "#38bdf8" },
-    { icon: "💄", name: "Tailwind", level: 75, color: "#38bdf8" },
-    { icon: "🗄️", name: "MySQL", level: 62, color: "#7c6aff" },
+    { icon: "🐍", name: "Python", level: 75, color: "#fbbf24" },
+    { icon: "🤖", name: "scikit-learn", level: 65, color: "#7c6aff" },
+    { icon: "🔥", name: "PyTorch", level: 55, color: "#f87171" },
+    { icon: "🐘", name: "PostgreSQL", level: 60, color: "#38bdf8" },
+    { icon: "☁️", name: "Google Cloud", level: 62, color: "#a78bfa" },
     { icon: "🐙", name: "Git/GitHub", level: 78, color: "#f0eeff" },
   ];
 
@@ -465,85 +361,93 @@ export default function Portfolio() {
     {
       emoji: "🍽️", title: "MessMate", featured: true,
       gradient: "linear-gradient(135deg,#1a1a3e 0%,#2d1b4e 50%,#1a0d3e 100%)",
-      desc: "A full-stack hostel mess management platform built with the MERN stack. MessMate solves the chaos of hostel mess bookings — from meal scheduling and attendance tracking to feedback collection and menu management, all in one unified system.",
+      desc: "A full-stack hostel mess management platform built with the MERN stack. Handles meal booking, attendance tracking, and reduces food wastage by showing exact counts before cooking.",
+      problem: "Every day at college mess, hundreds of meals were prepared without knowing how many students would actually show up. Students forgot to cancel meals, admins had zero visibility into demand, and everything was tracked on paper registers. This led to massive food wastage daily.",
       features: [
-        "JWT Auth with Role-based Access (Student / Manager / Admin)",
+        "JWT Auth with Role-based Access (Student / Admin)",
         "Real-time Meal Booking & Menu Management",
-        "Attendance Tracking & Analytics Dashboard",
-        "Student Feedback Portal with ratings",
+        "Auto-booking via cron jobs",
+        "Digital fee management system",
         "15+ REST APIs built with Express.js",
         "MongoDB Atlas with Mongoose ODM",
-        "Responsive React UI with role-specific dashboards",
-        "Full CRUD for meals, students, and schedules",
       ],
       tags: [
         { name: "MongoDB", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
         { name: "Express.js", bg: "rgba(124,106,255,0.1)", color: "#a78bfa", border: "rgba(124,106,255,0.2)" },
         { name: "React.js", bg: "rgba(97,218,251,0.1)", color: "#61dafb", border: "rgba(97,218,251,0.2)" },
         { name: "Node.js", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
-        { name: "JWT Auth", bg: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "rgba(251,191,36,0.2)" },
-        { name: "REST APIs", bg: "rgba(248,113,113,0.1)", color: "#f87171", border: "rgba(248,113,113,0.2)" },
       ],
-      links: { github: "https://github.com/pankajbagul01" },
+      links: { github: "https://github.com/pankajbagul01/MessMate" },
     },
     {
-      emoji: "♻️", title: "Smart Waste Management",
-      gradient: "linear-gradient(135deg,#0d2818,#143825)",
-      desc: "Location-based waste pickup request system with real-time tracking for residents, admin dashboard for pickup agents, and route optimization for efficient waste collection.",
-      tags: [
-        { name: "React.js", bg: "rgba(97,218,251,0.1)", color: "#61dafb", border: "rgba(97,218,251,0.2)" },
-        { name: "Node.js", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
-        { name: "MongoDB", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
-      ],
-      links: { github: "https://github.com/pankajbagul01" },
-    },
-    {
-      emoji: "📚", title: "Smart Learning Platform",
+      emoji: "🔍", title: "TruthLens v2.0",
       gradient: "linear-gradient(135deg,#1a0d2e,#2e1a4e)",
-      desc: "Adaptive learning platform featuring personalized content delivery, progress tracking, interactive quiz engine with a dynamic question bank, and performance analytics.",
+      desc: "AI-powered fact checker using Groq's Llama 3.3 and NewsAPI. Features semantic similarity analysis and custom DSA implementations.",
+      problem: "In the age of misinformation, people struggle to verify claims quickly. Existing fact-checkers are slow or rely on pre-labeled datasets. TruthLens fetches live news articles and uses LLMs to determine if a claim is supported, contradicted, or unverified in real-time.",
       tags: [
-        { name: "HTML", bg: "rgba(249,115,22,0.1)", color: "#f97316", border: "rgba(249,115,22,0.2)" },
-        { name: "CSS", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
-        { name: "JavaScript", bg: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "rgba(251,191,36,0.2)" },
         { name: "Python", bg: "rgba(96,165,250,0.1)", color: "#60a5fa", border: "rgba(96,165,250,0.2)" },
-      ],
-      links: { github: "https://github.com/pankajbagul01" },
-    },
-    {
-      emoji: "🏫", title: "College Club Website",
-      gradient: "linear-gradient(135deg,#0d1e2e,#1a2e48)",
-      desc: "Responsive college club website with home page, about section, event gallery, and student registration form. Built with HTML/CSS and Streamlit backend integration.",
-      tags: [
-        { name: "HTML", bg: "rgba(249,115,22,0.1)", color: "#f97316", border: "rgba(249,115,22,0.2)" },
-        { name: "CSS", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
+        { name: "Groq", bg: "rgba(139,92,246,0.1)", color: "#8b5cf6", border: "rgba(139,92,246,0.2)" },
         { name: "Streamlit", bg: "rgba(255,75,75,0.1)", color: "#ff4b4b", border: "rgba(255,75,75,0.2)" },
+      ],
+      links: { github: "https://github.com/pankajbagul01/TruthLens-v2.0-AI-Powered-Fact-Checker" },
+    },
+    {
+      emoji: "🎯", title: "GoalPulse",
+      gradient: "linear-gradient(135deg,#0d2818,#143825)",
+      desc: "ML-powered productivity tracker that measures focus, drift, and consistency over time. TF-IDF + Logistic Regression for task classification.",
+      problem: "People struggle to track productivity objectively. Existing tools don't provide ML-powered insights about focus patterns, drift between tasks, or consistency scores. GoalPulse solves this with zero cloud dependency.",
+      tags: [
         { name: "Python", bg: "rgba(96,165,250,0.1)", color: "#60a5fa", border: "rgba(96,165,250,0.2)" },
+        { name: "scikit-learn", bg: "rgba(124,106,255,0.1)", color: "#a78bfa", border: "rgba(124,106,255,0.2)" },
+        { name: "SQLite", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
       ],
-      links: { github: "https://github.com/pankajbagul01" },
+      links: { github: "https://github.com/pankajbagul01/goalpulse" },
     },
     {
-      emoji: "❓", title: "Quiz Platform",
+      emoji: "🎬", title: "Movie Recommender",
       gradient: "linear-gradient(135deg,#2e1a0d,#4e2a0d)",
-      desc: "Interactive web-based quiz app with timed quizzes, multiple topics, score tracking, result summaries, and a clean responsive interface for an engaging user experience.",
+      desc: "Content-based movie recommendation system using CountVectorizer and Cosine Similarity on TMDB 5000 dataset.",
+      problem: "With thousands of movies across streaming platforms, users struggle to find content matching their interests. Traditional search relies on exact keywords. This system recommends movies based on content similarity (genres, cast, plot).",
       tags: [
-        { name: "HTML", bg: "rgba(249,115,22,0.1)", color: "#f97316", border: "rgba(249,115,22,0.2)" },
-        { name: "CSS", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
-        { name: "JavaScript", bg: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "rgba(251,191,36,0.2)" },
+        { name: "Python", bg: "rgba(96,165,250,0.1)", color: "#60a5fa", border: "rgba(96,165,250,0.2)" },
+        { name: "Flask", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
+        { name: "scikit-learn", bg: "rgba(124,106,255,0.1)", color: "#a78bfa", border: "rgba(124,106,255,0.2)" },
       ],
-      links: { github: "https://github.com/pankajbagul01" },
+      links: { github: "https://github.com/pankajbagul01/movie-recommendation-system" },
     },
     {
-      emoji: "🗳️", title: "Voting System",
-      gradient: "linear-gradient(135deg,#0d1a0d,#0d2e1a)",
-      desc: "Secure digital voting application with role-based access for admins and voters, real-time vote counting, candidate management, and fraud prevention mechanisms.",
+      emoji: "🎓", title: "SmartLearn Extension",
+      gradient: "linear-gradient(135deg,#0d1e2e,#1a2e48)",
+      desc: "Chrome extension for YouTube that tracks micro-interactions and generates personalized quizzes using Gemini AI.",
+      problem: "Students watching educational videos on YouTube often struggle with passive learning. There's no way to test understanding or identify confusion points. SmartLearn tracks viewer interactions to generate personalized quizzes.",
       tags: [
-        { name: "Java", bg: "rgba(248,113,113,0.1)", color: "#f87171", border: "rgba(248,113,113,0.2)" },
-        { name: "HTML", bg: "rgba(249,115,22,0.1)", color: "#f97316", border: "rgba(249,115,22,0.2)" },
-        { name: "CSS", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
         { name: "JavaScript", bg: "rgba(251,191,36,0.1)", color: "#fbbf24", border: "rgba(251,191,36,0.2)" },
+        { name: "Gemini AI", bg: "rgba(139,92,246,0.1)", color: "#8b5cf6", border: "rgba(139,92,246,0.2)" },
+        { name: "Chrome API", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
       ],
-      links: { github: "https://github.com/pankajbagul01" },
+      links: { github: "https://github.com/pankajbagul01/SmartLearn-Extension", paper: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6503701" },
     },
+  ];
+
+  const researchPapers = [
+    {
+      title: "SmartLearn AI Extension — Intelligent Quiz Generator via YouTube Interaction Tracking",
+      authors: "Pankaj Bagul",
+      conference: "SSRN",
+      date: "April 2026",
+      link: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6503701",
+      description: "Chrome extension tracking micro-interactions (pauses, rewinds, speed changes) to generate heatmaps of confusion zones. Achieved F1 score of 0.78 with 90%+ peak detection stability. Auto-generates personalized quizzes using Gemini AI; validated on 30-student pilot with measurable learning improvement.",
+      impact: "F1: 0.78"
+    },
+    {
+      title: "SmartBin Using IoT — Sensor-Based Urban Waste Collection Optimization",
+      authors: "Pankaj Bagul",
+      conference: "IJIRT (International Journal of Innovative Research in Technology)",
+      date: "September 2025",
+      link: "https://ijirt.org/publishedpaper/IJIRT184529_PAPER.pdf",
+      description: "Designed an IoT-enabled smart waste monitoring system using sensor-based fill-level detection. Proposed route optimization to reduce collection costs and prevent bin overflow in urban areas.",
+      impact: "IF: 8.017"
+    }
   ];
 
   return (
@@ -556,10 +460,7 @@ export default function Portfolio() {
         @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)} }
         @keyframes floatR { 0%,100%{transform:translateY(0)}50%{transform:translateY(24px)} }
         @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
-        @keyframes glow { 0%,100%{box-shadow:0 0 20px rgba(124,106,255,0.3)}50%{box-shadow:0 0 40px rgba(124,106,255,0.6)} }
         @keyframes slideUp { from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)} }
-        @keyframes fadeIn { from{opacity:0}to{opacity:1} }
-        @keyframes scanline { 0%{transform:translateY(-100%)}100%{transform:translateY(100vh)} }
         .hero-animate { animation: slideUp 0.8s ease forwards; }
         .hero-animate-2 { animation: slideUp 0.8s 0.15s ease both; }
         .hero-animate-3 { animation: slideUp 0.8s 0.3s ease both; }
@@ -570,7 +471,6 @@ export default function Portfolio() {
           nav { padding: 16px 24px !important; }
           .section-inner { padding: 80px 24px !important; }
           .projects-grid { grid-template-columns: 1fr !important; }
-          .featured-project { grid-template-columns: 1fr !important; }
           .stats-grid { grid-template-columns: repeat(2,1fr) !important; }
         }
       `}</style>
@@ -592,7 +492,7 @@ export default function Portfolio() {
         <a href="#hero" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 20, fontWeight: 800, color: "#f0eeff", textDecoration: "none", letterSpacing: -0.5 }}>
           Pankaj<span style={{ color: "#a78bfa" }}>.</span>
         </a>
-        <div style={{ display: "flex", gap: 32, listStyle: "none", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 32, listStyle: "none", alignItems: "center", flexWrap: "wrap" }}>
           {navLinks.map(l => (
             <a key={l.href} href={l.href} style={{ color: activeNav === l.href.slice(1) ? "#f0eeff" : "#8b84b0", textDecoration: "none", fontSize: 13, fontWeight: 500, letterSpacing: 0.3, transition: "color 0.2s", borderBottom: activeNav === l.href.slice(1) ? "2px solid #7c6aff" : "2px solid transparent", paddingBottom: 2 }}>{l.label}</a>
           ))}
@@ -605,7 +505,7 @@ export default function Portfolio() {
         <div style={{ maxWidth: 820 }}>
           <div className="hero-animate" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(124,106,255,0.1)", border: "1px solid rgba(124,106,255,0.25)", borderRadius: 30, padding: "6px 16px", fontSize: 12, color: "#c4b5fd", marginBottom: 28, letterSpacing: 0.5, fontFamily: "'JetBrains Mono', monospace" }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#22d3a5", display: "inline-block", animation: "pulse 2s infinite", boxShadow: "0 0 8px #22d3a5" }} />
-            Available for Internships · VIT Pune 2024–28
+            Available for Internships · 2 Research Papers · 12 Google Cloud Badges
           </div>
           <h1 className="hero-animate-2" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "clamp(54px,9vw,96px)", fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, marginBottom: 20 }}>
             <span style={{ display: "block", color: "#f0eeff" }}>Pankaj</span>
@@ -613,10 +513,10 @@ export default function Portfolio() {
           </h1>
           <div className="hero-animate-3" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 20, marginBottom: 24, minHeight: 30, color: "#a78bfa" }}>
             <span style={{ color: "#8b84b0" }}>&gt;&nbsp;</span>
-            <Typewriter texts={["Full Stack Developer", "MERN Stack Builder", "DSA Problem Solver (Java)", "CS (AI & ML) Student", "Open Source Enthusiast"]} />
+            <Typewriter texts={["Full Stack Developer", "ML Enthusiast", "Published Researcher", "DSA Problem Solver (Java)", "3rd Year @ VIT Pune"]} />
           </div>
           <p className="hero-animate-3" style={{ fontSize: 17, color: "#8b84b0", maxWidth: 580, lineHeight: 1.8, marginBottom: 44 }}>
-            3rd-year B.Tech student at <strong style={{ color: "#c3bde8" }}>VIT Pune</strong> building real-world applications with the MERN stack. I turn ideas into production-ready products — from messy hostel systems to intelligent platforms. Currently cracking <strong style={{ color: "#c3bde8" }}>DSA problems in Java</strong> on LeetCode.
+            3rd-year B.Tech student at <strong style={{ color: "#c3bde8" }}>VIT Pune</strong> with <strong style={{ color: "#c3bde8" }}>2 published research papers</strong> and <strong style={{ color: "#c3bde8" }}>12 Google Cloud badges</strong>. I build full-stack apps and ML-powered tools — from mess management systems to AI fact checkers.
           </p>
           <div className="hero-animate-4" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 56 }}>
             <a href="#projects" style={{ padding: "14px 32px", background: "linear-gradient(135deg,#7c6aff,#6251f0)", color: "#fff", borderRadius: 50, fontSize: 14, fontWeight: 600, textDecoration: "none", transition: "all 0.25s", boxShadow: "0 8px 30px rgba(124,106,255,0.35)" }}
@@ -641,8 +541,8 @@ export default function Portfolio() {
             {[
               { num: 6, suf: "+", label: "Projects Built" },
               { num: 50, suf: "+", label: "LeetCode Solved" },
-              { num: 2, suf: "nd", label: "Year B.Tech" },
-              { num: 1, suf: "", label: "MERN App Live" },
+              { num: 2, suf: "", label: "Research Papers" },
+              { num: 12, suf: "", label: "Cloud Badges" },
             ].map(s => (
               <div key={s.label}>
                 <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 36, fontWeight: 800, color: "#a78bfa", lineHeight: 1 }}>
@@ -656,7 +556,7 @@ export default function Portfolio() {
 
         {/* Floating code snippet */}
         <div style={{ position: "absolute", right: 60, top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: 12, opacity: 0.6, animation: "float 6s ease-in-out infinite" }}>
-          {["const dev = {", "  name: 'Pankaj',", "  stack: 'MERN',", "  dsa: 'Java',", "  status: 'learning'", "};"].map((line, i) => (
+          {["const pankaj = {", "  role: 'Dev + ML',", "  papers: 2,", "  cloud: '12 badges',", "  status: 'open for work'", "};"].map((line, i) => (
             <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: i === 0 || i === 5 ? "#a78bfa" : i === 2 || i === 3 || i === 4 ? "#22d3a5" : "#8b84b0", whiteSpace: "nowrap" }}>{line}</div>
           ))}
         </div>
@@ -670,16 +570,16 @@ export default function Portfolio() {
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}>
             <div>
               <p style={{ color: "#8b84b0", fontSize: 15, lineHeight: 1.9, marginBottom: 20 }}>
-                Hey! I'm <strong style={{ color: "#f0eeff" }}>Pankaj Bagul</strong> — a 2nd-year B.Tech student pursuing <strong style={{ color: "#a78bfa" }}>Computer Science (AI & ML)</strong> at Vishwakarma Institute of Technology, Pune. I'm passionate about building things that actually work and solve real problems.
+                Hey! I'm <strong style={{ color: "#f0eeff" }}>Pankaj Bagul</strong> — a 3rd-year B.Tech student pursuing <strong style={{ color: "#a78bfa" }}>Computer Science (AI & ML)</strong> at Vishwakarma Institute of Technology, Pune. I'm passionate about building things that actually work and solve real problems.
               </p>
               <p style={{ color: "#8b84b0", fontSize: 15, lineHeight: 1.9, marginBottom: 20 }}>
-                My biggest project so far — <strong style={{ color: "#f0eeff" }}>MessMate</strong> — is a full-stack MERN application that completely digitizes hostel mess management. From JWT auth to MongoDB Atlas, I built every layer of it myself.
+                My work spans <strong style={{ color: "#f0eeff" }}>full-stack development and machine learning</strong>. I've published <strong style={{ color: "#c3bde8" }}>2 research papers</strong> (SmartLearn AI Extension & SmartBin IoT), earned <strong style={{ color: "#c3bde8" }}>12 Google Cloud badges</strong>, and built projects from mess management systems to AI-powered fact checkers.
               </p>
               <p style={{ color: "#8b84b0", fontSize: 15, lineHeight: 1.9, marginBottom: 28 }}>
-                Outside of building projects, I'm grinding <strong style={{ color: "#fbbf24" }}>DSA in Java</strong> on LeetCode (50+ problems and counting), sharpening my problem-solving fundamentals every single day. I believe the best engineers write clean code AND understand the algorithms underneath.
+                Outside of building projects, I'm grinding <strong style={{ color: "#fbbf24" }}>DSA in Java</strong> on LeetCode (50+ problems and counting), sharpening my problem-solving fundamentals every single day.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                {["🏙 VIT Pune", "🤖 AI & ML Branch", "🍽 MERN Developer", "⚡ LeetCode Java", "🌱 Always Learning", "🔭 Open to Internships"].map(chip => (
+                {["🏙 VIT Pune", "🤖 AI & ML Branch", "📚 2 Research Papers", "☁️ 12 Cloud Badges", "⚡ Full-Stack + ML", "🔭 Open to Internships"].map(chip => (
                   <span key={chip} style={{ padding: "6px 16px", border: "1px solid rgba(124,106,255,0.2)", borderRadius: 30, fontSize: 13, color: "#c3bde8", background: "rgba(124,106,255,0.06)" }}>{chip}</span>
                 ))}
               </div>
@@ -689,8 +589,8 @@ export default function Portfolio() {
                 {[
                   { num: 6, suf: "+", label: "Projects\nCompleted", color: "#a78bfa" },
                   { num: 50, suf: "+", label: "LeetCode\nProblems", color: "#22d3a5" },
-                  { num: 1, suf: "", label: "Full-Stack\nMERN App", color: "#fbbf24" },
-                  { num: 4, suf: "yr", label: "B.Tech\nDuration", color: "#f87171" },
+                  { num: 2, suf: "", label: "Research\nPapers", color: "#fbbf24" },
+                  { num: 12, suf: "", label: "Google Cloud\nBadges", color: "#f87171" },
                 ].map(s => (
                   <div key={s.label} style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 16, padding: "24px 20px" }}>
                     <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 42, fontWeight: 800, color: s.color, lineHeight: 1, marginBottom: 8 }}>
@@ -704,10 +604,10 @@ export default function Portfolio() {
                 <div style={{ fontSize: 12, color: "#22d3a5", fontWeight: 700, letterSpacing: 2, marginBottom: 12, textTransform: "uppercase" }}>Current Focus</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {[
-                    "Building production-grade MERN applications",
+                    "Building production-grade MERN + ML applications",
                     "Solving DSA problems daily in Java",
-                    "Learning System Design fundamentals",
-                    "Exploring AI/ML integrations in web apps",
+                    "Expanding Google Cloud & MLOps skills",
+                    "Preparing for research publications",
                   ].map((item, i) => (
                     <div key={i} style={{ display: "flex", gap: 10, fontSize: 13, color: "#c3bde8" }}>
                       <span style={{ color: "#22d3a5", marginTop: 2 }}>→</span>{item}
@@ -731,7 +631,7 @@ export default function Portfolio() {
           {[
             { label: "Frontend Development", pct: 85, color: "#61dafb" },
             { label: "Backend Development", pct: 72, color: "#22d3a5" },
-            { label: "Database Design", pct: 68, color: "#a78bfa" },
+            { label: "Machine Learning", pct: 65, color: "#a78bfa" },
             { label: "Problem Solving (DSA)", pct: 70, color: "#fbbf24" },
           ].map(b => (
             <div key={b.label} style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "20px 18px" }}>
@@ -763,67 +663,84 @@ export default function Portfolio() {
         </Section>
       </div>
 
-      {/* DSA */}
-      <Section id="dsa" className="section-inner">
-        <SectionLabel>Problem Solving</SectionLabel>
-        <SectionTitle>DSA & <span style={{ color: "#a78bfa" }}>LeetCode</span></SectionTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
-          <LeetCodeWidget />
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 24 }}>
-              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#f0eeff", marginBottom: 16 }}>Topics I've Mastered</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["Arrays", "Strings", "Linked Lists", "Stacks", "Queues", "Recursion", "Sorting", "Binary Search", "HashMaps", "Two Pointers", "Sliding Window", "Trees (ongoing)"].map(t => (
-                  <span key={t} style={{ padding: "5px 12px", background: "rgba(124,106,255,0.07)", border: "1px solid rgba(124,106,255,0.15)", borderRadius: 20, fontSize: 12, color: "#c3bde8" }}>{t}</span>
-                ))}
-              </div>
-            </div>
-            <div style={{ background: "#0d0d1a", border: "1px solid rgba(251,191,36,0.15)", borderRadius: 16, padding: 24 }}>
-              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#f0eeff", marginBottom: 12 }}>Why Java for DSA?</div>
-              <p style={{ color: "#8b84b0", fontSize: 13, lineHeight: 1.8 }}>
-                Java's strong typing and OOP fundamentals make it excellent for DSA practice. From ArrayList to HashMap, PriorityQueue to TreeMap — Java's rich Collections framework aligns perfectly with algorithmic thinking. It also prepares me for enterprise-level backend development.
-              </p>
-            </div>
-            <div style={{ background: "linear-gradient(135deg,rgba(34,211,165,0.06),rgba(124,106,255,0.06))", border: "1px solid rgba(34,211,165,0.15)", borderRadius: 16, padding: 24 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <span style={{ fontSize: 24 }}>🎯</span>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#22d3a5" }}>Current Goal</div>
-              </div>
-              <p style={{ color: "#8b84b0", fontSize: 13, lineHeight: 1.8 }}>
-                Reaching <strong style={{ color: "#f0eeff" }}>100+ problems solved</strong> by end of semester, covering all major data structures and moving into Graphs and Dynamic Programming. Consistent daily practice is the key.
-              </p>
-            </div>
-          </div>
+      {/* RESEARCH PUBLICATIONS SECTION */}
+      <Section id="publications" className="section-inner">
+        <SectionLabel>Research & Publications</SectionLabel>
+        <SectionTitle>Published <span style={{ color: "#a78bfa" }}>Papers</span></SectionTitle>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(400px,1fr))", gap: 24 }}>
+          {researchPapers.map((paper, idx) => (
+            <ResearchCard key={idx} {...paper} />
+          ))}
+        </div>
+        <div style={{ marginTop: 32, textAlign: "center" }}>
+          <a href="https://scholar.google.com/" target="_blank" rel="noreferrer" style={{ fontSize: 13, color: "#8b84b0", textDecoration: "none", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 20px", borderRadius: 30, display: "inline-flex", alignItems: "center", gap: 8 }}>
+            📚 View all publications on Google Scholar ↗
+          </a>
         </div>
       </Section>
 
-      {/* EDUCATION */}
+      {/* DSA */}
       <div style={{ background: "rgba(15,15,26,0.7)", borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-        <Section id="education" className="section-inner">
-          <SectionLabel>Where I'm Learning</SectionLabel>
-          <SectionTitle>Education</SectionTitle>
-          <div style={{ background: "#0d0d1a", border: "1px solid rgba(124,106,255,0.2)", borderRadius: 20, padding: "36px 40px", display: "flex", gap: 28, alignItems: "flex-start", position: "relative", overflow: "hidden" }}>
-            <div style={{ position: "absolute", top: 0, right: 0, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle,rgba(124,106,255,0.12),transparent)", filter: "blur(50px)" }} />
-            <div style={{ width: 56, height: 56, background: "linear-gradient(135deg,#7c6aff,#a78bfa)", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}>🎓</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 22, fontWeight: 800, color: "#f0eeff", marginBottom: 6 }}>B.Tech — Computer Science Engineering (AI &amp; ML)</div>
-              <div style={{ fontSize: 16, color: "#a78bfa", marginBottom: 12, fontWeight: 500 }}>Vishwakarma Institute of Technology, Pune</div>
-              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
-                <span style={{ fontSize: 13, color: "#8b84b0" }}>📅 2024 – 2028</span>
-                <span style={{ fontSize: 13, color: "#8b84b0" }}>📚 2nd Year</span>
-                <span style={{ padding: "3px 12px", background: "rgba(34,211,165,0.1)", border: "1px solid rgba(34,211,165,0.25)", borderRadius: 20, fontSize: 12, color: "#22d3a5", fontWeight: 600 }}>Active</span>
+        <Section id="dsa" className="section-inner">
+          <SectionLabel>Problem Solving</SectionLabel>
+          <SectionTitle>DSA & <span style={{ color: "#a78bfa" }}>LeetCode</span></SectionTitle>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
+            <LeetCodeWidget />
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 24 }}>
+                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#f0eeff", marginBottom: 16 }}>Topics I've Mastered</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {["Arrays", "Strings", "Linked Lists", "Stacks", "Queues", "Recursion", "Sorting", "Binary Search", "HashMaps", "Two Pointers", "Sliding Window", "Trees (ongoing)"].map(t => (
+                    <span key={t} style={{ padding: "5px 12px", background: "rgba(124,106,255,0.07)", border: "1px solid rgba(124,106,255,0.15)", borderRadius: 20, fontSize: 12, color: "#c3bde8" }}>{t}</span>
+                  ))}
+                </div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 8 }}>
-                {["Data Structures & Algorithms", "Object-Oriented Programming", "Database Management Systems", "Web Technologies", "Discrete Mathematics", "Machine Learning Fundamentals"].map(c => (
-                  <div key={c} style={{ display: "flex", gap: 8, fontSize: 13, color: "#c3bde8" }}>
-                    <span style={{ color: "#7c6aff" }}>▸</span>{c}
-                  </div>
-                ))}
+              <div style={{ background: "#0d0d1a", border: "1px solid rgba(251,191,36,0.15)", borderRadius: 16, padding: 24 }}>
+                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#f0eeff", marginBottom: 12 }}>Why Java for DSA?</div>
+                <p style={{ color: "#8b84b0", fontSize: 13, lineHeight: 1.8 }}>
+                  Java's strong typing and OOP fundamentals make it excellent for DSA practice. From ArrayList to HashMap, PriorityQueue to TreeMap — Java's rich Collections framework aligns perfectly with algorithmic thinking. It also prepares me for enterprise-level backend development.
+                </p>
+              </div>
+              <div style={{ background: "linear-gradient(135deg,rgba(34,211,165,0.06),rgba(124,106,255,0.06))", border: "1px solid rgba(34,211,165,0.15)", borderRadius: 16, padding: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                  <span style={{ fontSize: 24 }}>🎯</span>
+                  <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#22d3a5" }}>Current Goal</div>
+                </div>
+                <p style={{ color: "#8b84b0", fontSize: 13, lineHeight: 1.8 }}>
+                  Reaching <strong style={{ color: "#f0eeff" }}>100+ problems solved</strong> by end of semester, covering all major data structures and moving into Graphs and Dynamic Programming. Consistent daily practice is the key.
+                </p>
               </div>
             </div>
           </div>
         </Section>
       </div>
+
+      {/* EDUCATION */}
+      <Section id="education" className="section-inner">
+        <SectionLabel>Where I'm Learning</SectionLabel>
+        <SectionTitle>Education</SectionTitle>
+        <div style={{ background: "#0d0d1a", border: "1px solid rgba(124,106,255,0.2)", borderRadius: 20, padding: "36px 40px", display: "flex", gap: 28, alignItems: "flex-start", position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "absolute", top: 0, right: 0, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle,rgba(124,106,255,0.12),transparent)", filter: "blur(50px)" }} />
+          <div style={{ width: 56, height: 56, background: "linear-gradient(135deg,#7c6aff,#a78bfa)", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}>🎓</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 22, fontWeight: 800, color: "#f0eeff", marginBottom: 6 }}>B.Tech — Computer Science Engineering (AI &amp; ML)</div>
+            <div style={{ fontSize: 16, color: "#a78bfa", marginBottom: 12, fontWeight: 500 }}>Vishwakarma Institute of Technology, Pune</div>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
+              <span style={{ fontSize: 13, color: "#8b84b0" }}>📅 2024 – 2028</span>
+              <span style={{ fontSize: 13, color: "#8b84b0" }}>📚 3rd Year</span>
+              <span style={{ fontSize: 13, color: "#8b84b0" }}>📊 CGPA: 8.21/10</span>
+              <span style={{ padding: "3px 12px", background: "rgba(34,211,165,0.1)", border: "1px solid rgba(34,211,165,0.25)", borderRadius: 20, fontSize: 12, color: "#22d3a5", fontWeight: 600 }}>Active</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 8 }}>
+              {["Data Structures & Algorithms", "Object-Oriented Programming", "Database Management Systems", "Web Technologies", "Machine Learning", "Deep Learning Fundamentals"].map(c => (
+                <div key={c} style={{ display: "flex", gap: 8, fontSize: 13, color: "#c3bde8" }}>
+                  <span style={{ color: "#7c6aff" }}>▸</span>{c}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
 
       {/* CONTACT */}
       <Section id="contact" className="section-inner">
@@ -831,7 +748,7 @@ export default function Portfolio() {
           <SectionLabel>Let's Connect</SectionLabel>
           <SectionTitle>Got an <span style={{ color: "#a78bfa" }}>Opportunity?</span></SectionTitle>
           <p style={{ color: "#8b84b0", fontSize: 16, lineHeight: 1.8, marginBottom: 40 }}>
-            I'm actively looking for <strong style={{ color: "#c3bde8" }}>internship opportunities</strong>. Whether it's a MERN project, open-source collaboration, or just a developer chat — I'm always open!
+            I'm actively looking for <strong style={{ color: "#c3bde8" }}>internship opportunities</strong>. Whether it's full-stack development, ML engineering, or research collaboration — I'm always open!
           </p>
           <a href="mailto:contact.with.pankaj01@gmail.com" style={{ display: "inline-block", fontFamily: "'Space Grotesk',sans-serif", fontSize: 22, fontWeight: 700, color: "#a78bfa", textDecoration: "none", border: "1px solid rgba(124,106,255,0.3)", padding: "16px 36px", borderRadius: 60, marginBottom: 40, transition: "all 0.25s", background: "rgba(124,106,255,0.05)" }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(124,106,255,0.12)"; e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 0 40px rgba(124,106,255,0.2)"; }}
@@ -858,7 +775,7 @@ export default function Portfolio() {
       {/* FOOTER */}
       <footer style={{ borderTop: "1px solid rgba(255,255,255,0.05)", padding: "28px 60px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, position: "relative", zIndex: 1 }}>
         <span style={{ color: "#8b84b0", fontSize: 13 }}>© 2025 Pankaj Bagul — Built with React & passion 🚀</span>
-        <span style={{ color: "#a78bfa", fontSize: 13, fontFamily: "'JetBrains Mono',monospace" }}>VIT Pune · CS (AI & ML)</span>
+        <span style={{ color: "#a78bfa", fontSize: 13, fontFamily: "'JetBrains Mono',monospace" }}>2 Research Papers · 12 Cloud Badges · VIT Pune</span>
       </footer>
     </div>
   );

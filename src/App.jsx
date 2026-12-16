@@ -139,11 +139,12 @@ function SectionTitle({ children }) {
 }
 
 // ─── Project Card ─────────────────────────────────────────────────────────────
-function ProjectCard({ emoji, title, desc, problem, tags, featured, links, gradient, features }) {
+function ProjectCard({ emoji, illustration, title, category, desc, problem, tags, featured, links, gradient, features }) {
   const [hov, setHov] = useState(false);
   const [showProblem, setShowProblem] = useState(false);
   return (
     <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      className={featured ? "project-featured-card" : undefined}
       style={{
         background: "#0d0d1a", border: `1px solid ${hov ? (featured ? "#7c6aff" : "rgba(124,106,255,0.4)") : "rgba(255,255,255,0.07)"}`,
         borderRadius: 20, overflow: "hidden", display: "flex", flexDirection: "column",
@@ -157,12 +158,29 @@ function ProjectCard({ emoji, title, desc, problem, tags, featured, links, gradi
         background: gradient, display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: featured ? 80 : 56, position: "relative", overflow: "hidden",
         minHeight: featured ? "auto" : 180, padding: featured ? 0 : 0
-      }}>
+      }} className={featured ? "project-featured-art" : undefined}>
         <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(0deg,transparent,transparent 24px,rgba(255,255,255,0.03) 24px,rgba(255,255,255,0.03) 25px),repeating-linear-gradient(90deg,transparent,transparent 24px,rgba(255,255,255,0.03) 24px,rgba(255,255,255,0.03) 25px)" }} />
-        <span style={{ position: "relative", filter: "drop-shadow(0 0 30px rgba(255,255,255,0.25))" }}>{emoji}</span>
+        {illustration ? (
+          <svg aria-label={`${title} document research illustration`} role="img" viewBox="0 0 220 200" width="220" height="200" style={{ position: "relative", maxWidth: "75%", height: "auto", filter: "drop-shadow(0 0 30px rgba(255,255,255,0.18))" }}>
+            <path d="M56 25h75l30 30v104a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12V37a12 12 0 0 1 12-12Z" fill="#201746" stroke="#c4b5fd" strokeWidth="3" />
+            <path d="M131 26v28a4 4 0 0 0 4 4h27" fill="#34216b" stroke="#c4b5fd" strokeWidth="3" />
+            <rect x="64" y="77" width="64" height="6" rx="3" fill="#a78bfa" opacity=".9" />
+            <rect x="64" y="93" width="48" height="5" rx="2.5" fill="#c4b5fd" opacity=".55" />
+            <rect x="64" y="107" width="54" height="5" rx="2.5" fill="#c4b5fd" opacity=".55" />
+            <rect x="64" y="121" width="36" height="5" rx="2.5" fill="#c4b5fd" opacity=".55" />
+            <circle cx="142" cy="126" r="29" fill="#21134f" stroke="#e9d5ff" strokeWidth="6" />
+            <path d="m163 147 20 20" stroke="#e9d5ff" strokeWidth="9" strokeLinecap="round" />
+            <path d="m177 49 4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#f5d0fe" />
+            <circle cx="35" cy="69" r="4" fill="#c4b5fd" />
+            <circle cx="188" cy="102" r="3" fill="#e9d5ff" />
+          </svg>
+        ) : (
+          <span style={{ position: "relative", filter: "drop-shadow(0 0 30px rgba(255,255,255,0.25))" }}>{emoji}</span>
+        )}
       </div>
       <div style={{ padding: featured ? "40px 36px" : "24px", display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
         <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: featured ? 26 : 18, fontWeight: 800, color: "#f0eeff", letterSpacing: -0.5 }}>{title}</div>
+        {category && <div style={{ color: "#a78bfa", fontSize: 11, fontWeight: 600, letterSpacing: 0.4, marginTop: -10 }}>{category}</div>}
         <div>
           <p style={{ color: "#8b84b0", fontSize: 14, lineHeight: 1.8, margin: 0 }}>{desc}</p>
           {problem && (
@@ -175,12 +193,12 @@ function ProjectCard({ emoji, title, desc, problem, tags, featured, links, gradi
           )}
           {showProblem && problem && (
             <div style={{ marginTop: 12, padding: 12, background: "rgba(124,106,255,0.08)", borderRadius: 12, borderLeft: `3px solid #a78bfa` }}>
-              <div style={{ fontSize: 12, color: "#c3bde8", lineHeight: 1.7 }}>💡 {problem}</div>
+              <div style={{ fontSize: 12, color: "#c3bde8", lineHeight: 1.7, whiteSpace: "pre-line" }}>💡 {problem}</div>
             </div>
           )}
         </div>
         {featured && features && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "8px 0" }}>
+          <div className="project-featured-features" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "8px 0" }}>
             {features.map((f, i) => (
               <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, color: "#c3bde8" }}>
                 <span style={{ color: "#22d3a5", marginTop: 2 }}>✓</span>{f}
@@ -380,6 +398,36 @@ export default function Portfolio() {
       links: { github: "https://github.com/pankajbagul01/MessMate" },
     },
     {
+      title: "QueryMind", category: "AI / Full-Stack Development", featured: true, illustration: true,
+      gradient: "linear-gradient(135deg,#21164b 0%,#3b2473 50%,#1d1245 100%)",
+      desc: "An AI-powered document research workspace built using React, FastAPI and Retrieval-Augmented Generation (RAG). Upload PDFs, search document contents and ask questions with AI-generated answers grounded in retrieved evidence and page-level source citations.",
+      problem: "Traditional document research involves manually reading large PDF files, searching for relevant information and switching between documents to verify facts.\n\nGeneral-purpose AI chatbots can generate answers without directly grounding them in a user's own documents, making it difficult to verify where information comes from.\n\nQueryMind addresses this problem by combining document processing, semantic retrieval and LLM-powered generation into one research workspace.",
+      features: [
+        "PDF Upload and Text Extraction",
+        "Retrieval-Augmented Generation (RAG)",
+        "Local Semantic Embeddings",
+        "FAISS Vector Similarity Search",
+        "Gemini and OpenAI-Compatible Providers",
+        "Page-Level Source Citations",
+        "Persistent AI Conversations",
+        "Document Collections and Semantic Search",
+        "Structured Research Summaries and FAQs",
+        "Analytics and Configurable Retrieval Settings",
+      ],
+      tags: [
+        { name: "React", bg: "rgba(97,218,251,0.1)", color: "#61dafb", border: "rgba(97,218,251,0.2)" },
+        { name: "TypeScript", bg: "rgba(96,165,250,0.1)", color: "#60a5fa", border: "rgba(96,165,250,0.2)" },
+        { name: "Python", bg: "rgba(96,165,250,0.1)", color: "#60a5fa", border: "rgba(96,165,250,0.2)" },
+        { name: "FastAPI", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
+        { name: "Gemini API", bg: "rgba(139,92,246,0.1)", color: "#8b5cf6", border: "rgba(139,92,246,0.2)" },
+        { name: "LangChain", bg: "rgba(124,106,255,0.1)", color: "#a78bfa", border: "rgba(124,106,255,0.2)" },
+        { name: "FAISS", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
+        { name: "Sentence Transformers", bg: "rgba(56,189,248,0.1)", color: "#38bdf8", border: "rgba(56,189,248,0.2)" },
+        { name: "SQLite", bg: "rgba(34,211,165,0.1)", color: "#22d3a5", border: "rgba(34,211,165,0.2)" },
+      ],
+      links: { github: "https://github.com/pankajbagul01/Querymind-AI-research-assistant" },
+    },
+    {
       emoji: "🔍", title: "TruthLens v2.0",
       gradient: "linear-gradient(135deg,#1a0d2e,#2e1a4e)",
       desc: "AI-powered fact checker using Groq's Llama 3.3 and NewsAPI. Features semantic similarity analysis and custom DSA implementations.",
@@ -470,8 +518,15 @@ export default function Portfolio() {
           .hero-section { padding: 120px 24px 80px !important; }
           nav { padding: 16px 24px !important; }
           .section-inner { padding: 80px 24px !important; }
+          #projects { padding: 80px 24px !important; }
           .projects-grid { grid-template-columns: 1fr !important; }
+          .project-featured-card { grid-template-columns: 1fr !important; }
+          .project-featured-art { min-height: 220px !important; }
+          .project-featured-card > div:nth-child(3) { padding: 32px 24px !important; }
           .stats-grid { grid-template-columns: repeat(2,1fr) !important; }
+        }
+        @media (max-width: 480px) {
+          .project-featured-features { grid-template-columns: 1fr !important; }
         }
       `}</style>
 

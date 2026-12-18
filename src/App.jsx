@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // ─── Matrix Rain Canvas ───────────────────────────────────────────────────────
 function MatrixRain() {
@@ -6,7 +6,7 @@ function MatrixRain() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    let animId;
+
     const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ{}[]<>/\\;:=+*#@";
     let cols, drops;
     function resize() {
@@ -27,9 +27,9 @@ function MatrixRain() {
         if (brightness > 0.97) {
           ctx.fillStyle = "#ffffff";
         } else if (brightness > 0.85) {
-          ctx.fillStyle = "#a78bfa";
+          ctx.fillStyle = "#b7ff4a";
         } else {
-          ctx.fillStyle = `rgba(124,106,255,${0.15 + brightness * 0.35})`;
+          ctx.fillStyle = `rgba(183,255,74,${0.12 + brightness * 0.28})`;
         }
         ctx.fillText(ch, i * 18, y * 18);
         if (y * 18 > canvas.height && Math.random() > 0.975) drops[i] = 0;
@@ -83,8 +83,10 @@ function Typewriter({ texts }) {
       if (display.length > 0) {
         timeout = setTimeout(() => setDisplay(display.slice(0, -1)), 40);
       } else {
-        setDeleting(false);
-        setIdx((idx + 1) % texts.length);
+        timeout = setTimeout(() => {
+          setDeleting(false);
+          setIdx((idx + 1) % texts.length);
+        }, 40);
       }
     }
     return () => clearTimeout(timeout);
@@ -97,24 +99,43 @@ function Typewriter({ texts }) {
 }
 
 // ─── Skill Badge ──────────────────────────────────────────────────────────────
-function SkillBadge({ icon, name, level, color = "#7c6aff" }) {
-  const [hov, setHov] = useState(false);
+function SkillBadge({ name, accent }) {
+  const mark = name
+    .split(/[\s.-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
   return (
-    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-      style={{
-        background: hov ? `rgba(${color === "#22d3a5" ? "34,211,165" : color === "#fbbf24" ? "251,191,36" : "124,106,255"},0.1)` : "#0f0f1a",
-        border: `1px solid ${hov ? color : "rgba(255,255,255,0.08)"}`,
-        borderRadius: 14, padding: "18px 12px", textAlign: "center",
-        cursor: "default", transition: "all 0.25s",
-        transform: hov ? "translateY(-4px)" : "none",
-        boxShadow: hov ? `0 12px 40px rgba(0,0,0,0.4), 0 0 20px ${color}22` : "none",
-      }}>
-      <div style={{ fontSize: 28, marginBottom: 8 }}>{icon}</div>
-      <div style={{ fontSize: 11, color: hov ? "#f0eeff" : "#8b84b0", fontWeight: 500, letterSpacing: 0.3 }}>{name}</div>
-      {level && <div style={{ marginTop: 6, height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 2 }}>
-        <div style={{ height: "100%", width: level + "%", background: color, borderRadius: 2, transition: "width 1s" }} />
-      </div>}
+    <div className="technology-chip" style={{ "--chip-accent": accent }}>
+      <span className="technology-mark" aria-hidden="true">{mark}</span>
+      <span>{name}</span>
     </div>
+  );
+}
+
+function CapabilityCard({ index, title, implementation, technologies, projects }) {
+  return (
+    <article className="capability-card">
+      <div className="capability-index">{String(index).padStart(2, "0")}</div>
+      <div>
+        <h3>{title}</h3>
+        <p>{implementation}</p>
+        <div className="capability-meta">
+          <span>Stack</span>
+          <strong>{technologies.join(" · ")}</strong>
+        </div>
+        <div className="capability-projects">
+          {projects.map((project) => (
+            <a key={project.title} href={`#project-${project.slug}`}>
+              {project.title} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -142,8 +163,11 @@ function SectionTitle({ children }) {
 function ProjectCard({ emoji, illustration, title, category, desc, problem, tags, featured, links, gradient, features }) {
   const [hov, setHov] = useState(false);
   const [showProblem, setShowProblem] = useState(false);
+  const projectSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   return (
     <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      id={`project-${projectSlug}`}
+      tabIndex={-1}
       className={featured ? "project-featured-card" : undefined}
       style={{
         background: "#0d0d1a", border: `1px solid ${hov ? (featured ? "#7c6aff" : "rgba(124,106,255,0.4)") : "rgba(255,255,255,0.07)"}`,
@@ -319,7 +343,7 @@ function LeetCodeWidget() {
       </div>
       
       <div style={{ fontSize: 12, color: "#8b84b0", lineHeight: 1.7, marginBottom: 16 }}>
-        Topics mastered: <span style={{ color: "#c3bde8" }}>Arrays · Strings · Linked Lists · Stacks · Queues · Recursion · Sorting · Binary Search · HashMaps · Trees</span>
+        80+ problems solved across: <span style={{ color: "#c3bde8" }}>Arrays · Strings · Linked Lists · Stacks · Queues · Hash Tables / Maps · Binary Trees, BSTs, AVL & Red-Black Trees · Heaps / Priority Queues · Graphs · Tries</span>
       </div>
       <div style={{ marginTop: 16, textAlign: "center" }}>
         <a href={`https://leetcode.com/${username}/`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: "#a78bfa", textDecoration: "none" }}>
@@ -361,18 +385,70 @@ export default function Portfolio() {
     { href: "#contact", label: "Contact" },
   ];
 
-  const skills = [
-    { icon: "⚛️", name: "React.js", level: 78, color: "#61dafb" },
-    { icon: "🟨", name: "JavaScript", level: 80, color: "#fbbf24" },
-    { icon: "☕", name: "Java", level: 82, color: "#f87171" },
-    { icon: "🟢", name: "Node.js", level: 72, color: "#22d3a5" },
-    { icon: "🍃", name: "MongoDB", level: 70, color: "#22d3a5" },
-    { icon: "🐍", name: "Python", level: 75, color: "#fbbf24" },
-    { icon: "🤖", name: "scikit-learn", level: 65, color: "#7c6aff" },
-    { icon: "🔥", name: "PyTorch", level: 55, color: "#f87171" },
-    { icon: "🐘", name: "PostgreSQL", level: 60, color: "#38bdf8" },
-    { icon: "☁️", name: "Google Cloud", level: 62, color: "#a78bfa" },
-    { icon: "🐙", name: "Git/GitHub", level: 78, color: "#f0eeff" },
+  const technologyCategories = [
+    {
+      title: "AI & Machine Learning",
+      eyebrow: "Applied intelligence",
+      accent: "#b7ff4a",
+      items: ["Python", "NumPy", "Pandas", "Scikit-learn", "LightGBM", "NLTK", "Sentence Transformers", "FAISS", "Gemini API", "LLM Integration", "OCR", "NLP", "RAG"],
+    },
+    {
+      title: "Programming Languages",
+      eyebrow: "Core languages",
+      accent: "#9c8cff",
+      items: ["Python", "JavaScript", "TypeScript", "Java"],
+    },
+    {
+      title: "Backend & Databases",
+      eyebrow: "Systems & storage",
+      accent: "#69e7bd",
+      items: ["FastAPI", "Flask", "REST APIs", "SQLite", "SQLAlchemy", "JSON", "Node.js", "Express.js", "MySQL"],
+    },
+    {
+      title: "Frontend & Development Tools",
+      eyebrow: "Interfaces & workflow",
+      accent: "#ffb86b",
+      items: ["React", "HTML5", "CSS3", "Tailwind CSS", "Vite", "Streamlit", "Git", "GitHub", "Pytest"],
+    },
+  ];
+
+  const capabilities = [
+    {
+      title: "AI Application Development",
+      implementation: "Built document research and learning workflows that combine LLM providers, semantic retrieval, source grounding and user-facing interfaces.",
+      technologies: ["FastAPI", "React", "Gemini API", "RAG", "FAISS"],
+      projects: [{ title: "QueryMind", slug: "querymind" }, { title: "SmartLearn", slug: "smartlearn-extension" }],
+    },
+    {
+      title: "Machine Learning & NLP",
+      implementation: "Implemented text classification, similarity search, embedding pipelines and model evaluation across fact-checking and productivity use cases.",
+      technologies: ["Python", "Scikit-learn", "NLTK", "Sentence Transformers"],
+      projects: [{ title: "GoalPulse", slug: "goalpulse" }, { title: "TruthLens", slug: "truthlens-v2-0" }, { title: "Movie Recommender", slug: "movie-recommender" }],
+    },
+    {
+      title: "Data Structures & Algorithms",
+      implementation: "Practiced algorithmic problem solving in Java and applied structured search and indexing concepts in application features.",
+      technologies: ["Java", "Arrays", "Trees", "Hash Tables / Maps", "Heaps", "Graphs", "Tries"],
+      projects: [{ title: "LeetCode Practice", slug: "dsa" }, { title: "TruthLens", slug: "truthlens-v2-0" }],
+    },
+    {
+      title: "Backend Engineering",
+      implementation: "Designed REST APIs, authentication flows, database models and role-based application logic for web systems.",
+      technologies: ["Node.js", "Express.js", "FastAPI", "SQLite", "SQLAlchemy"],
+      projects: [{ title: "MessMate", slug: "messmate" }, { title: "QueryMind", slug: "querymind" }],
+    },
+    {
+      title: "Full-Stack Development",
+      implementation: "Connected responsive React interfaces to API services and persistent storage for complete user workflows.",
+      technologies: ["React", "JavaScript", "TypeScript", "REST APIs"],
+      projects: [{ title: "MessMate", slug: "messmate" }, { title: "QueryMind", slug: "querymind" }],
+    },
+    {
+      title: "Data Processing & Analysis",
+      implementation: "Processed tabular and document data, evaluated ML results and built practical analytics for reporting and recommendations.",
+      technologies: ["Python", "NumPy", "Pandas", "Scikit-learn", "SQLite"],
+      projects: [{ title: "GoalPulse", slug: "goalpulse" }, { title: "Movie Recommender", slug: "movie-recommender" }],
+    },
   ];
 
   const projects = [
@@ -564,7 +640,7 @@ export default function Portfolio() {
           </div>
           <h1 className="hero-animate-2" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "clamp(54px,9vw,96px)", fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, marginBottom: 20 }}>
             <span style={{ display: "block", color: "#f0eeff" }}>Pankaj</span>
-            <span style={{ display: "block", background: "linear-gradient(135deg,#7c6aff,#a78bfa,#c4b5fd)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Bagul</span>
+            <span style={{ display: "block", background: "linear-gradient(135deg,#b7ff4a,#69e7bd,#9c8cff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Bagul</span>
           </h1>
           <div className="hero-animate-3" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 20, marginBottom: 24, minHeight: 30, color: "#a78bfa" }}>
             <span style={{ color: "#8b84b0" }}>&gt;&nbsp;</span>
@@ -574,7 +650,7 @@ export default function Portfolio() {
             3rd-year B.Tech student at <strong style={{ color: "#c3bde8" }}>VIT Pune</strong> with <strong style={{ color: "#c3bde8" }}>2 published research papers</strong> and <strong style={{ color: "#c3bde8" }}>12 Google Cloud badges</strong>. I build full-stack apps and ML-powered tools — from mess management systems to AI fact checkers.
           </p>
           <div className="hero-animate-4" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 56 }}>
-            <a href="#projects" style={{ padding: "14px 32px", background: "linear-gradient(135deg,#7c6aff,#6251f0)", color: "#fff", borderRadius: 50, fontSize: 14, fontWeight: 600, textDecoration: "none", transition: "all 0.25s", boxShadow: "0 8px 30px rgba(124,106,255,0.35)" }}
+            <a href="#projects" style={{ padding: "14px 32px", background: "#b7ff4a", color: "#0b0d0c", borderRadius: 50, fontSize: 14, fontWeight: 700, textDecoration: "none", transition: "all 0.25s", boxShadow: "0 8px 30px rgba(183,255,74,0.18)" }}
               onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
               onMouseLeave={e => e.currentTarget.style.transform = "none"}>
               View Projects →
@@ -595,7 +671,7 @@ export default function Portfolio() {
           <div className="hero-animate-4" style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {[
               { num: 6, suf: "+", label: "Projects Built" },
-              { num: 50, suf: "+", label: "LeetCode Solved" },
+              { num: 80, suf: "+", label: "LeetCode Solved" },
               { num: 2, suf: "", label: "Research Papers" },
               { num: 12, suf: "", label: "Cloud Badges" },
             ].map(s => (
@@ -631,7 +707,7 @@ export default function Portfolio() {
                 My work spans <strong style={{ color: "#f0eeff" }}>full-stack development and machine learning</strong>. I've published <strong style={{ color: "#c3bde8" }}>2 research papers</strong> (SmartLearn AI Extension & SmartBin IoT), earned <strong style={{ color: "#c3bde8" }}>12 Google Cloud badges</strong>, and built projects from mess management systems to AI-powered fact checkers.
               </p>
               <p style={{ color: "#8b84b0", fontSize: 15, lineHeight: 1.9, marginBottom: 28 }}>
-                Outside of building projects, I'm grinding <strong style={{ color: "#fbbf24" }}>DSA in Java</strong> on LeetCode (50+ problems and counting), sharpening my problem-solving fundamentals every single day.
+                Outside of building projects, I've solved <strong style={{ color: "#fbbf24" }}>80+ LeetCode problems in Java</strong> across major data-structure and algorithm topics, and continue sharpening my problem-solving fundamentals.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 {["🏙 VIT Pune", "🤖 AI & ML Branch", "📚 2 Research Papers", "☁️ 12 Cloud Badges", "⚡ Full-Stack + ML", "🔭 Open to Internships"].map(chip => (
@@ -643,7 +719,7 @@ export default function Portfolio() {
               <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
                 {[
                   { num: 6, suf: "+", label: "Projects\nCompleted", color: "#a78bfa" },
-                  { num: 50, suf: "+", label: "LeetCode\nProblems", color: "#22d3a5" },
+                  { num: 80, suf: "+", label: "LeetCode\nProblems", color: "#22d3a5" },
                   { num: 2, suf: "", label: "Research\nPapers", color: "#fbbf24" },
                   { num: 12, suf: "", label: "Google Cloud\nBadges", color: "#f87171" },
                 ].map(s => (
@@ -679,25 +755,27 @@ export default function Portfolio() {
       <Section id="skills" className="section-inner">
         <SectionLabel>My Toolkit</SectionLabel>
         <SectionTitle>Skills & <span style={{ color: "#a78bfa" }}>Technologies</span></SectionTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(110px,1fr))", gap: 14 }}>
-          {skills.map(s => <SkillBadge key={s.name} {...s} />)}
+        <div className="technology-grid">
+          {technologyCategories.map((category, categoryIndex) => (
+            <article className={`technology-category technology-category-${categoryIndex + 1}`} key={category.title} style={{ "--category-accent": category.accent }}>
+              <header>
+                <span>{category.eyebrow}</span>
+                <h3>{category.title}</h3>
+              </header>
+              <div className="technology-chips">
+                {category.items.map((item) => <SkillBadge key={item} name={item} accent={category.accent} />)}
+              </div>
+            </article>
+          ))}
         </div>
-        <div style={{ marginTop: 40, display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 14 }}>
-          {[
-            { label: "Frontend Development", pct: 85, color: "#61dafb" },
-            { label: "Backend Development", pct: 72, color: "#22d3a5" },
-            { label: "Machine Learning", pct: 65, color: "#a78bfa" },
-            { label: "Problem Solving (DSA)", pct: 70, color: "#fbbf24" },
-          ].map(b => (
-            <div key={b.label} style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "20px 18px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, fontSize: 13 }}>
-                <span style={{ color: "#c3bde8", fontWeight: 500 }}>{b.label}</span>
-                <span style={{ color: b.color, fontWeight: 700 }}>{b.pct}%</span>
-              </div>
-              <div style={{ height: 6, background: "rgba(255,255,255,0.05)", borderRadius: 6 }}>
-                <div style={{ height: "100%", width: b.pct + "%", background: b.color, borderRadius: 6, boxShadow: `0 0 10px ${b.color}66` }} />
-              </div>
-            </div>
+
+        <div className="capability-heading">
+          <SectionLabel>Applied practice</SectionLabel>
+          <h3>How I use the stack</h3>
+        </div>
+        <div className="capability-grid">
+          {capabilities.map((capability, index) => (
+            <CapabilityCard key={capability.title} index={index + 1} {...capability} />
           ))}
         </div>
       </Section>
@@ -713,7 +791,7 @@ export default function Portfolio() {
             <a href="https://github.com/pankajbagul01" target="_blank" rel="noreferrer" style={{ fontSize: 13, color: "#8b84b0", textDecoration: "none", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 20px", borderRadius: 30 }}>All on GitHub ↗</a>
           </div>
           <div className="projects-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(340px,1fr))", gap: 24 }}>
-            {projects.map(p => <ProjectCard key={p.title} {...p} />)}
+            {[...projects].sort((a, b) => (a.title === "QueryMind" ? -1 : b.title === "QueryMind" ? 1 : 0)).map(p => <ProjectCard key={p.title} {...p} />)}
           </div>
         </Section>
       </div>
@@ -745,7 +823,7 @@ export default function Portfolio() {
               <div style={{ background: "#0d0d1a", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 24 }}>
                 <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#f0eeff", marginBottom: 16 }}>Topics I've Mastered</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {["Arrays", "Strings", "Linked Lists", "Stacks", "Queues", "Recursion", "Sorting", "Binary Search", "HashMaps", "Two Pointers", "Sliding Window", "Trees (ongoing)"].map(t => (
+                  {["Arrays", "Strings", "Linked Lists", "Stacks", "Queues", "Hash Tables / Maps", "Binary Trees", "BSTs", "AVL Trees", "Red-Black Trees", "Heaps / Priority Queues", "Graphs", "Tries", "Recursion", "Sorting", "Binary Search", "Two Pointers", "Sliding Window"].map(t => (
                     <span key={t} style={{ padding: "5px 12px", background: "rgba(124,106,255,0.07)", border: "1px solid rgba(124,106,255,0.15)", borderRadius: 20, fontSize: 12, color: "#c3bde8" }}>{t}</span>
                   ))}
                 </div>

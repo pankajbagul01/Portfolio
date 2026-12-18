@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import Terminal from "./Terminal.jsx";
 
 // ─── Matrix Rain Canvas ───────────────────────────────────────────────────────
 function MatrixRain() {
@@ -904,6 +905,8 @@ export default function Portfolio() {
           </div>
         </div>
       </Section>
+
+      <Terminal technologyCategories={technologyCategories} projects={projects} />
 
       {/* FOOTER */}
       <footer style={{ borderTop: "1px solid rgba(255,255,255,0.05)", padding: "28px 60px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, position: "relative", zIndex: 1 }}>
